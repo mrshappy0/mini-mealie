@@ -138,7 +138,24 @@ overrides:
     # stays in range. Scoped to that parent and capped under 2.0.0.
     # Floor raised to 1.4.3 for GHSA-w4xr-hqv8-ch44, GHSA-j8rw-jp99-435v (MEDIUM)
     # and GHSA-6889-vf6x-f3g5 (LOW), all affecting <=1.4.2; still a 1.x patch bump.
-    '@devicefarmer/adbkit>node-forge': '>=1.4.3 <2.0.0'
+    # Floor raised to 1.4.4 for GHSA-w73w-hhm4-q25p (LOW, affects <=1.4.3).
+    '@devicefarmer/adbkit>node-forge': '>=1.4.4 <2.0.0'
+    # GHSA-ghv9-86vm-4v8m (CRITICAL), GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f
+    # (HIGH): cross-spawn Windows command injection via cmd.exe argument escaping,
+    # patched in 7.1.0 / 7.1.1; 7.1.2 fixes a batch-file %~dp0 regression from
+    # 7.1.0. Dev-only, via cross-env@10.1.0, which declares `^7.0.6`, so the bump
+    # stays in range. Scoped to that parent (eslint/execa already resolve 7.1.2)
+    # and capped under 8.0.0, which is ESM-only and requires Node 22.13+.
+    'cross-env>cross-spawn': '>=7.1.2 <8.0.0'
+    # GHSA-3924-r96c-gp9w (LOW): minimatch 11.0.6–11.0.9, patched in 11.0.10.
+    # Dev-only, via eslint@10, @eslint/config-array and
+    # @typescript-eslint/typescript-estree (all declare a `^11.x` range, so the
+    # bump stays in range; same deps as 11.0.9). Parent selectors are version
+    # ranges because eslint@9 and @eslint/config-array@0.21 (via addons-linter)
+    # still use minimatch@3.1.5, which must stay on 3.x; capped under 12.0.0.
+    'eslint@>=10.0.0>minimatch': '>=11.0.10 <12.0.0'
+    '@eslint/config-array@>=0.23.0>minimatch': '>=11.0.10 <12.0.0'
+    '@typescript-eslint/typescript-estree>minimatch': '>=11.0.10 <12.0.0'
 
 packageExtensions:
     'minimatch@10.2.5':
