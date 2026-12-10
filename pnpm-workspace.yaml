@@ -156,6 +156,15 @@ overrides:
     'eslint@>=10.0.0>minimatch': '>=11.0.10 <12.0.0'
     '@eslint/config-array@>=0.23.0>minimatch': '>=11.0.10 <12.0.0'
     '@typescript-eslint/typescript-estree>minimatch': '>=11.0.10 <12.0.0'
+    # GHSA-g3hv-75wg-m249 (globparts amplification DoS, patched in 11.0.1) and
+    # GHSA-c859-jr93-m5j4 (minimatch.escape() mismatch, patched in 11.0.8), both
+    # MODERATE: every minimatch 10.x is affected and no 10.x fix exists. Dev-only,
+    # via web-ext@>=10.9 -> multimatch@8, which declares `^10.2.2`, so this moves
+    # it one major up, onto the 11.0.10 already in the tree for eslint.
+    # multimatch only calls `minimatch.match()`, which 11.x keeps unchanged.
+    # Scoped to multimatch@8+ because multimatch@6 (older web-ext-run) is on
+    # minimatch@3.1.5 and must stay there; capped under 12.0.0.
+    'multimatch@>=8.0.0>minimatch': '>=11.0.10 <12.0.0'
 
 packageExtensions:
     'minimatch@10.2.5':
