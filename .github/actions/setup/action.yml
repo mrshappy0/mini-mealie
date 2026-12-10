@@ -5,6 +5,14 @@ description: Install pnpm, Node.js, and project dependencies
 # is resolved from the runner's checked-out filesystem, so checkout can't live
 # inside the action it would be needed to fetch in the first place.
 
+inputs:
+    node-version:
+        description: >-
+            Node.js version. Defaults to 22 for builds and tests. The release job
+            passes 26, because semantic-release 26 requires Node >=26.13.
+        required: false
+        default: '22'
+
 runs:
     using: composite
     steps:
@@ -14,7 +22,7 @@ runs:
         - name: Install Node.js
           uses: actions/setup-node@v7
           with:
-              node-version: 22
+              node-version: ${{ inputs.node-version }}
               cache: 'pnpm'
               cache-dependency-path: |
                   package.json
