@@ -28,6 +28,9 @@ jobs:
 
             - name: Setup
               uses: ./.github/actions/setup
+              with:
+                  # semantic-release 26 requires Node >=26.13.
+                  node-version: '26'
 
             - name: Run semantic-release
               run: npx semantic-release
