@@ -2,15 +2,15 @@
     "mealie": {
         "repository": "ghcr.io/mealie-recipes/mealie",
         "oldest": "v3.19.2",
-        "newest": "v3.20.1"
+        "newest": "v3.33.0"
     },
     "chrome": {
-        "oldest": "149.0.7827.155",
-        "newest": "151.0.7922.47"
+        "oldest": "157.0.8103.78",
+        "newest": "159.0.8154.59"
     },
     "firefox": {
         "oldest": "151.0",
-        "newest": "153.0",
+        "newest": "162.0.1",
         "geckodriver": "v0.37.1"
     }
 }

@@ -60,3 +60,49 @@ jobs:
             firefox_version: ${{ matrix.firefox_version }}
             chrome_version: ${{ matrix.chrome_version }}
             run_label: ${{ matrix.name }}
+
+    # Cheap guard (one ~10s job, no browsers/Docker): fail with a warning when a `newest` pin in
+    # support-range.json falls well behind upstream, so the gate can't silently keep proving an
+    # old range while the canary stays green. Fix: bump the pin in a `ci(e2e): …` PR.
+    support-range-drift:
+        name: support-range drift
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - name: Checkout Code
+              uses: actions/checkout@v7
+
+            - name: Compare newest pins with upstream
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  # Allowed lag before warning: Mealie minors (~2/month), browser majors (~1/month).
+                  MAX_MEALIE_MINORS_BEHIND: 3
+                  MAX_BROWSER_MAJORS_BEHIND: 2
+              run: |
+                  set -euo pipefail
+                  range=e2e-shared/support-range.json
+                  minor() { echo "$1" | sed -E 's/^v?[0-9]+\.([0-9]+).*/\1/'; }
+                  major() { echo "$1" | sed -E 's/^v?([0-9]+).*/\1/'; }
+                  stale=0
+                  check() { # name pinned upstream lag max
+                      echo "$1: pinned $2, upstream $3 ($4 behind, max $5)"
+                      if [ "$4" -gt "$5" ]; then
+                          echo "::warning title=support-range drift::$1 newest pin $2 is $4 behind upstream $3"
+                          stale=1
+                      fi
+                  }
+
+                  pin=$(jq -r '.mealie.newest' "$range")
+                  up=$(gh api repos/mealie-recipes/mealie/releases/latest --jq .tag_name)
+                  [ "$(major "$pin")" = "$(major "$up")" ] || { echo "::warning::Mealie major changed: $pin -> $up"; stale=1; }
+                  check Mealie "$pin" "$up" $(( $(minor "$up") - $(minor "$pin") )) "$MAX_MEALIE_MINORS_BEHIND"
+
+                  pin=$(jq -r '.chrome.newest' "$range")
+                  up=$(curl -fsSL https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions.json | jq -r .channels.Stable.version)
+                  check Chrome "$pin" "$up" $(( $(major "$up") - $(major "$pin") )) "$MAX_BROWSER_MAJORS_BEHIND"
+
+                  pin=$(jq -r '.firefox.newest' "$range")
+                  up=$(curl -fsSL https://product-details.mozilla.org/1.0/firefox_versions.json | jq -r .LATEST_FIREFOX_VERSION)
+                  check Firefox "$pin" "$up" $(( $(major "$up") - $(major "$pin") )) "$MAX_BROWSER_MAJORS_BEHIND"
+
+                  exit "$stale"
