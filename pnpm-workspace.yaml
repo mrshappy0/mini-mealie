@@ -92,7 +92,9 @@ overrides:
     # Dev-only — vite is never shipped in the extension bundle, only used by the
     # wxt dev server and vitest. Every consumer (wxt, vitest, @vitejs/plugin-react)
     # accepts 8.x, so capped under 9.0.0 to stay on that major.
-    vite: '>=8.1.6 <9.0.0'
+    # Floor raised to 8.3.7 for GHSA-p4f5-76q4-ffq7 (CRITICAL): network-exposed
+    # dev server remote code execution, affecting 8.3.0 to 8.3.6.
+    vite: '>=8.3.7 <9.0.0'
     # GHSA-5p4m-2wfm-xmqj: quadratic CPU consumption resolving `!!omap`
     # (CVE-2026-59870), patched at 4.3.1 with no 3.x backport. Transitive via
     # cosmiconfig@9 (commitlint + semantic-release config loading), which asks
@@ -167,11 +169,20 @@ overrides:
     'multimatch@>=8.0.0>minimatch': '>=11.0.10 <12.0.0'
     # GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942 and GHSA-9j36-46c5-8qff (MODERATE):
     # css-what selector parsing issues, patched only in 8.1.0 (no 6.x/7.x backport).
-    # Dev-only, via wxt -> linkedom -> css-select@7, which declares `^8.0.0`, so the
-    # bump stays in range. Scoped to css-select@7+ because css-select@5 and
-    # cheerio-select@2 (addons-linter -> cheerio) declare `^6.1.0` and have no fix
-    # in range; capped under 9.0.0.
-    'css-select@>=7.0.0>css-what': '>=8.1.0 <9.0.0'
+    # Dev-only. Via wxt -> linkedom -> css-select@7 (declares `^8.0.0`, in range)
+    # and via web-ext -> addons-linter -> cheerio -> css-select@5 / cheerio-select@2
+    # (declare `^6.1.0`, no fix in range). Blanket so both move to 8.x: 8.x keeps
+    # the exact export set 6.x had (parse, stringify, isTraversal, SelectorType,
+    # AttributeAction, IgnoreCaseMode). It is ESM-only, which those CJS consumers
+    # load through require(esm), on by default in Node >=20.19 / >=22.12 (CI uses
+    # Node 22). Verified by running addons-linter on the built Firefox zip.
+    # Capped under 9.0.0.
+    css-what: '>=8.1.0 <9.0.0'
+    # GHSA-rfgr-cjwv-66j6 (MODERATE): semver range-parsing ReDoS, patched in 6.3.2
+    # on the 6.x line. Dev-only, via the eslint-plugin-react fork (directly and
+    # through resolve -> node-exports-info), which both declare `^6.x`, so the bump
+    # stays in range. Scoped to semver@6 consumers and capped under 7.0.0.
+    'semver@>=6.0.0 <6.3.2': '>=6.3.2 <7.0.0'
 
 packageExtensions:
     'minimatch@10.2.5':
