@@ -92,7 +92,7 @@ pnpm test:e2e:down
 | `FIREFOX_VER` | newest from `support-range.json` | Firefox version `setup.sh` fetches; set `latest` for the canary |
 | `GECKO_VER` | `firefox.geckodriver` from `support-range.json` | geckodriver release tag |
 | `PLAYWRIGHT_CHROME_EXECUTABLE` | (unset → Playwright Chromium) | absolute path to Chrome for Testing |
-| `CHROME_FOR_TESTING_TAG` | `latest` | tag / build id for `@puppeteer/browsers` (`151.0.7922.47`, `stable`, `latest`, …) |
+| `CHROME_FOR_TESTING_TAG` | `latest` | tag / build id for `@puppeteer/browsers` (`159.0.8154.59`, `stable`, `latest`, …) |
 | `E2E_HEADLESS` | on | set `0` to watch Firefox run |
 
 ## Support range
@@ -105,8 +105,8 @@ set it yourself from that file.
 
 | End | Mealie | Chrome (CfT) | Firefox | Rolling rule |
 | --- | --- | --- | --- | --- |
-| **Oldest** | `v3.19.2` | `149.0.7827.155` | `151.0` | Mealie: latest patch of **newest − 2 minors**. Chrome: latest build of **newest − 2 milestones**. Firefox: **newest − 2 majors**. |
-| **Newest** | `v3.20.1` | `151.0.7922.47` | `153.0` | Latest stable the gate (or a bump PR) has proven green |
+| **Oldest** | `v3.19.2` | `157.0.8103.78` | `151.0` | Mealie: latest patch of **newest − 2 minors**. Chrome: latest build of **newest − 2 milestones**. Firefox: **newest − 2 majors**. |
+| **Newest** | `v3.33.0` | `159.0.8154.59` | `162.0.1` | Latest stable the gate (or a bump PR) has proven green |
 
 `firefox.geckodriver` (`v0.37.1`) is pinned alongside the Firefox range — Firefox 153+ needs
 geckodriver ≥ 0.37.1 for `--allow-system-access`. `wxt.config.ts` `strict_min_version` must
@@ -114,6 +114,11 @@ match `firefox.oldest`.
 
 Raising any `*.oldest` field is an intentional change: edit the JSON and say so in the PR /
 release notes. Do not raise a floor as a side effect of chasing “latest.”
+
+Held floors (Dec 2026): Mealie stays at `v3.19.2` because no release since changed an
+endpoint `utils/network.ts` calls, and self-hosters lag behind upstream. Firefox stays at `151.0`
+because raising it also raises `strict_min_version`, which strands users on older Firefox
+(including ESR 153). Raise either one only in its own PR, on purpose.
 
 **No branded Google Chrome in CI.** Store Chrome removed the flags needed to side-load unpacked
 extensions. Gate Chrome range legs and the canary use **Chrome for Testing** only. Mealie legs
@@ -128,12 +133,12 @@ still use Playwright’s bundled Chromium as the harness default (not a support-
 
 | Leg | Mealie | Chrome | Firefox |
 | --- | --- | --- | --- |
-| `mealie-oldest` | oldest tag | Playwright Chromium | newest pin (`153.0`) |
-| `mealie-newest` | newest tag | Playwright Chromium | newest pin (`153.0`) |
-| `chrome-oldest` | newest tag | CfT `149.0.7827.155` | skipped |
-| `chrome-newest` | newest tag | CfT `151.0.7922.47` | skipped |
+| `mealie-oldest` | oldest tag | Playwright Chromium | newest pin (`162.0.1`) |
+| `mealie-newest` | newest tag | Playwright Chromium | newest pin (`162.0.1`) |
+| `chrome-oldest` | newest tag | CfT `157.0.8103.78` | skipped |
+| `chrome-newest` | newest tag | CfT `159.0.8154.59` | skipped |
 | `firefox-oldest` | newest tag | skipped | `151.0` |
-| `firefox-newest` | newest tag | skipped | `153.0` |
+| `firefox-newest` | newest tag | skipped | `162.0.1` |
 
 One moving piece per leg (same idea as the canary) — not a full Mealie × browser grid.
 `chrome-*` legs skip Firefox and `firefox-*` legs skip Chrome so a red check names the
