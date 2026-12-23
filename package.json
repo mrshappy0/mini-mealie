@@ -43,7 +43,7 @@
         "@eslint/js": "^10.0.1",
         "@html-eslint/parser": "^0.70.0",
         "@playwright/test": "^1.66.0",
-        "@semantic-release/git": "^11.0.1",
+        "@semantic-release/git": "^12.0.0",
         "@testing-library/jest-dom": "^8.0.0",
         "@testing-library/user-event": "^14.6.15",
         "@testing-library/react": "^16.3.3",
