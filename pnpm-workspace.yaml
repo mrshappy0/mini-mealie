@@ -183,6 +183,15 @@ overrides:
     # through resolve -> node-exports-info), which both declare `^6.x`, so the bump
     # stays in range. Scoped to semver@6 consumers and capped under 7.0.0.
     'semver@>=6.0.0 <6.3.2': '>=6.3.2 <7.0.0'
+    # GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr (HIGH), GHSA-qx47-vpjg-465w,
+    # GHSA-f3vc-4w2g-4762, GHSA-5pwf-qwq7-cwxj, GHSA-pvqx-4ghw-x6gp (MODERATE):
+    # domutils <=4.0.2, first patched release on npm is 4.1.0. Dev-only, via
+    # wxt -> linkedom -> css-select@7, which declares `^4.0.2`, so the bump stays
+    # in range. Scoped to css-select@7 and capped under 5.0.0: the domutils@3.2.2
+    # copy (htmlparser2@10, and cheerio -> css-select@5 / cheerio-select@2) has no
+    # 3.x fix, and forcing it to 4.x crashes addons-linter (`web-ext lint`) with
+    # "adapter.isTag is not a function".
+    'css-select@>=7.0.0>domutils': '>=4.1.0 <5.0.0'
 
 packageExtensions:
     'minimatch@10.2.5':
